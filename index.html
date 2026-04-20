@@ -1,12 +1,813 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sync Projects</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync Projects - Enterprise Theme</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+    <!-- Three.js for 3D Car -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            --volt: #ccff00;
+            --dark: #050505;
+            --panel: #0a0a0a;
+            --white: #ffffff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #000;
+            font-family: 'Inter', sans-serif;
+            color: var(--white);
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-header {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+        }
+
+        .ring-container {
+            position: absolute;
+            top: 50%;
+            right: -200px;
+            transform: translateY(-50%) perspective(1000px) rotateY(-25deg) rotateX(10deg);
+            width: 800px;
+            height: 800px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.8;
+        }
+
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 30px rgba(204, 255, 0, 0.05);
+        }
+
+        .ring-1 { width: 100%; height: 100%; border-top-color: rgba(255,255,255,0.15); border-right-color: rgba(255,255,255,0.05); animation: spin 40s linear infinite; }
+        .ring-2 { width: 80%; height: 80%; border-bottom-color: var(--volt); border-left-color: rgba(204,255,0,0.2); animation: spin-rev 35s linear infinite; }
+        .ring-3 { width: 60%; height: 60%; border-top-color: rgba(255,255,255,0.2); animation: spin 50s linear infinite; }
+        .ring-4 { width: 40%; height: 40%; border-right-color: var(--volt); border-bottom-color: rgba(204,255,0,0.4); animation: spin-rev 45s linear infinite; }
+        
+        @keyframes spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes spin-rev { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
+
+        .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; opacity: 0; transform: translateY(30px); }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        .btn-pill {
+            transition: all 0.3s ease;
+        }
+        .btn-pill:hover {
+            transform: translateX(5px);
+            box-shadow: 0 0 20px rgba(204, 255, 0, 0.3);
+        }
+
+        .premium-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .premium-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--volt);
+            box-shadow: 0 10px 40px -10px rgba(204, 255, 0, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .card-icon-box {
+            transition: all 0.4s ease;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .premium-card:hover .card-icon-box {
+            background: var(--volt);
+            color: #000;
+            border-color: var(--volt);
+            transform: scale(1.1) rotate(-3deg);
+            box-shadow: 0 0 20px var(--volt);
+        }
+
+        .premium-card:hover h3 { color: var(--volt); }
+        .premium-card p { flex-grow: 1; }
+
+        .lang-btn {
+            background: transparent;
+            border: 1px solid #333;
+            color: #666;
+            padding: 4px 12px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 99px;
+        }
+        .lang-btn:hover { border-color: #666; color: #fff; }
+        .lang-btn.active { background: var(--volt); border-color: var(--volt); color: black; }
+
+        .tech-nav-container {
+            display: flex;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px;
+            border-radius: 99px;
+            width: fit-content;
+            margin: 0 auto 3rem auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tech-tab-btn {
+            padding: 10px 24px;
+            border-radius: 99px;
+            color: #888;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tech-tab-btn:hover { color: #fff; }
+        .tech-tab-btn.active { background: #222; color: var(--volt); box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+
+        .logo-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+        .logo-grid.active { display: grid; opacity: 1; transform: translateY(0); }
+
+        .hex-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: default;
+        }
+
+        .hex-shape {
+            width: 80px;
+            height: 90px;
+            background-color: var(--brand-color);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .hex-shape::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 50%);
+            z-index: 2;
+        }
+
+        .hex-item:hover .hex-shape {
+            transform: scale(1.1) translateY(-5px);
+            filter: drop-shadow(0 10px 15px var(--brand-glow));
+        }
+
+        .hex-shape img {
+            width: 44px;
+            height: 44px;
+            z-index: 3;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+            object-fit: contain;
+        }
+
+        .hex-label {
+            font-size: 0.85rem;
+            color: #888;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .hex-item:hover .hex-label { color: #fff; }
+
+        #f1-canvas-container {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 70%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+            border: 1px solid #333;
+        }
+        
+        .canvas-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .instruction-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            font-size: 0.75rem;
+            color: #aaa;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .form-input {
+            width: 100%;
+            background: #111;
+            border: 1px solid #333;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .form-input:focus {
+            border-color: var(--volt);
+            box-shadow: 0 0 10px rgba(204, 255, 0, 0.2);
+        }
+
+        .est-option {
+            cursor: pointer;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 16px;
+            background: #111;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .est-option:hover { border-color: #666; transform: translateY(-2px); }
+        .est-option.selected {
+            border-color: var(--volt);
+            background: rgba(204,255,0,0.05);
+            box-shadow: 0 0 10px rgba(204,255,0,0.1);
+        }
+        .checkmark {
+            width: 20px; height: 20px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .est-option.selected .checkmark {
+            background: var(--volt);
+            border-color: var(--volt);
+            color: black;
+        }
+        .checkmark::after { content: '✓'; font-size: 12px; display: none; font-weight: bold; }
+        .est-option.selected .checkmark::after { display: block; }
+    </style>
+</head>
+<body>
+
+    <nav class="fixed top-0 left-0 w-full p-6 md:p-8 flex justify-between items-center z-50 bg-gradient-to-b from-black via-black/80 to-transparent pointer-events-none">
+        <div class="flex items-center gap-3 pointer-events-auto">
+            <div class="w-10 h-10 rounded-full border-2 border-[--volt] flex items-center justify-center bg-black/50 backdrop-blur">
+                <div class="w-4 h-4 bg-[--volt] rounded-full animate-pulse"></div>
+            </div>
+            <span class="font-header font-bold text-xl tracking-tight text-white">sync projects</span>
+        </div>
+        <div class="hidden md:flex gap-8 text-xs font-semibold tracking-wider text-gray-400 pointer-events-auto">
+            <a href="#services" class="hover:text-[--volt] transition-colors">SERVICES</a>
+            <a href="#techstack" class="hover:text-[--volt] transition-colors">TECH STACK</a>
+            <a href="#about" class="hover:text-[--volt] transition-colors">ABOUT</a>
+            <a href="#interactive" class="hover:text-[--volt] transition-colors">INTERACTIVE</a>
+            <a href="#estimator" class="hover:text-[--volt] transition-colors">ESTIMATE</a>
+            <a href="#contact" class="text-white border-b-2 border-[--volt] pb-1">CONTACT</a>
+        </div>
+    </nav>
+
+    <section class="relative min-h-screen flex items-center overflow-hidden pt-20">
+        <div class="container mx-auto px-6 md:px-12 relative z-10 grid grid-cols-1 md:grid-cols-2">
+            <div class="flex flex-col justify-center">
+                <div class="w-16 h-1 bg-[--volt] mb-8 fade-in-up"></div>
+                <h1 class="font-header text-5xl md:text-7xl leading-[1] text-white mb-8 fade-in-up delay-100">
+                    Enterprise <br/>
+                    <span class="text-gray-500 font-light">engineering</span> for <br/>
+                    <span class="text-[--volt]">scalable growth</span>
+                </h1>
+                <p class="text-gray-400 text-lg leading-relaxed max-w-lg mb-10 fade-in-up delay-200">
+                    From modernising legacy systems to launching digital-first platforms, we sync you with top-tier vetted experts to deliver measurable business value at pace.
+                </p>
+                <div class="fade-in-up delay-300">
+                    <a href="#about" class="btn-pill bg-white text-black px-8 py-4 rounded-full font-bold text-sm tracking-wide inline-flex items-center gap-2 hover:bg-[--volt]">
+                        DISCOVER MORE
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="absolute right-0 top-0 h-full w-full md:w-1/2 pointer-events-none">
+                <div class="ring-container">
+                    <div class="ring ring-1"></div>
+                    <div class="ring ring-2"></div>
+                    <div class="ring ring-3"></div>
+                    <div class="ring ring-4"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-24 bg-[#0a0a0a] border-t border-gray-900 relative">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+                <div class="md:col-span-4">
+                    <h2 class="font-header text-4xl text-white mb-6">Who We Are</h2>
+                    <div class="w-full h-[1px] bg-[--volt] mb-6 max-w-[100px]"></div>
+                </div>
+                <div class="md:col-span-8">
+                    <h3 class="text-3xl md:text-5xl font-header leading-tight mb-8">
+                        We make apps. <span class="text-gray-500">We are still small, but we dream big.</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 text-gray-400 leading-relaxed">
+                        <p>We are a boutique development studio focused on creating opportunities for young people. We believe that talent is everywhere, but opportunity is not. By syncing emerging talent with senior experts, we deliver fresh innovation grounded in industry best practices.</p>
+                        <p>Our size is our strength. We are agile, hungry, and deeply invested in every line of code we write. When you work with us, you're not just building software; you're building the future workforce.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="py-32 bg-black relative overflow-hidden">
+        <div class="container mx-auto px-6 md:px-12 relative z-10">
+            <div class="flex flex-col items-center mb-20 text-center">
+                <span class="text-[--volt] font-mono text-sm tracking-widest uppercase mb-4 block">Capabilities</span>
+                <div class="flex gap-2 mb-6 bg-[#111] p-1 rounded-full border border-gray-800">
+                    <button class="lang-btn active" onclick="setLanguage('en', this)">English</button>
+                    <button class="lang-btn" onclick="setLanguage('zu', this)">isiZulu</button>
+                    <button class="lang-btn" onclick="setLanguage('nso', this)">Sepedi</button>
+                    <button class="lang-btn" onclick="setLanguage('tn', this)">Setswana</button>
+                </div>
+                <h2 id="svc-title" class="font-header text-4xl md:text-6xl mb-6 text-white transition-opacity duration-300">Our Expertise</h2>
+                <p id="svc-subtitle" class="text-gray-400 text-lg max-w-2xl mx-auto transition-opacity duration-300">Fast projects. Solid foundations.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="premium-card p-10 rounded-3xl group">
+                    <div class="card-icon-box w-14 h-14 rounded-xl flex items-center justify-center mb-8"><svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg></div>
+                    <h3 id="card1-title" class="text-2xl font-bold mb-4 text-white">Development</h3>
+                    <p id="card1-desc" class="text-gray-400 text-sm leading-relaxed tracking-wide">Custom web apps and software solutions. We build clean, maintainable code designed for speed and scalability.</p>
+                </div>
+                <div class="premium-card p-10 rounded-3xl group">
+                    <div class="card-icon-box w-14 h-14 rounded-xl flex items-center justify-center mb-8"><svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg></div>
+                    <h3 id="card2-title" class="text-2xl font-bold mb-4 text-white">Operations & Hosting</h3>
+                    <p id="card2-desc" class="text-gray-400 text-sm leading-relaxed tracking-wide">We don't just build it; we keep it running. Secure hosting, CI/CD pipelines, and 24/7 monitoring.</p>
+                </div>
+                <div class="premium-card p-10 rounded-3xl group">
+                    <div class="card-icon-box w-14 h-14 rounded-xl flex items-center justify-center mb-8"><svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></div>
+                    <h3 id="card3-title" class="text-2xl font-bold mb-4 text-white">Fast Projects</h3>
+                    <p id="card3-desc" class="text-gray-400 text-sm leading-relaxed tracking-wide">Need an MVP yesterday? We specialize in rapid prototyping and "fast projects" to get your idea to market instantly.</p>
+                </div>
+                 <div class="premium-card p-10 rounded-3xl group">
+                    <div class="card-icon-box w-14 h-14 rounded-xl flex items-center justify-center mb-8"><svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                    <h3 id="card4-title" class="text-2xl font-bold mb-4 text-white">Creative Media</h3>
+                    <p id="card4-desc" class="text-gray-400 text-sm leading-relaxed tracking-wide">We create stunning posters and animated videos to bring your brand story to life visually.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="techstack" class="py-24 bg-[#080808] border-t border-gray-900">
+        <div class="container mx-auto px-6 md:px-12 text-center">
+            <h2 class="font-header text-4xl md:text-5xl text-white mb-10">We Use <span class="text-[--volt]">Technologies</span></h2>
+            <div class="tech-nav-container overflow-x-auto flex-nowrap">
+                <button class="tech-tab-btn active" onclick="switchTechTab('web', this)">Web Platform</button>
+                <button class="tech-tab-btn" onclick="switchTechTab('db', this)">Databases</button>
+                <button class="tech-tab-btn" onclick="switchTechTab('cloud', this)">Cloud & DevOps</button>
+                <button class="tech-tab-btn" onclick="switchTechTab('mobile', this)">Mobile Apps</button>
+                <button class="tech-tab-btn" onclick="switchTechTab('backend', this)">Backend & Systems</button>
+            </div>
+
+            <div id="tech-web" class="logo-grid active">
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #61dafb; --brand-glow: rgba(97, 218, 251, 0.5);"><img src="https://cdn.simpleicons.org/react/white" alt="React" /></div><span class="hex-label">React</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #000000; --brand-glow: rgba(255, 255, 255, 0.3);"><img src="https://cdn.simpleicons.org/nextdotjs/white" alt="Next.js" /></div><span class="hex-label">Next.js</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #3178c6; --brand-glow: rgba(49, 120, 198, 0.5);"><img src="https://cdn.simpleicons.org/typescript/white" alt="TypeScript" /></div><span class="hex-label">TypeScript</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #06b6d4; --brand-glow: rgba(6, 182, 212, 0.5);"><img src="https://cdn.simpleicons.org/tailwindcss/white" alt="Tailwind" /></div><span class="hex-label">Tailwind</span></div>
+            </div>
+
+            <div id="tech-db" class="logo-grid">
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #336791; --brand-glow: rgba(51, 103, 145, 0.5);"><img src="https://cdn.simpleicons.org/postgresql/white" alt="PostgreSQL" /></div><span class="hex-label">PostgreSQL</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #47A248; --brand-glow: rgba(71, 162, 72, 0.5);"><img src="https://cdn.simpleicons.org/mongodb/white" alt="MongoDB" /></div><span class="hex-label">MongoDB</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #4479A1; --brand-glow: rgba(68, 121, 161, 0.5);"><img src="https://cdn.simpleicons.org/mysql/white" alt="MySQL" /></div><span class="hex-label">MySQL</span></div>
+            </div>
+
+            <div id="tech-cloud" class="logo-grid">
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #ff9900; --brand-glow: rgba(255, 153, 0, 0.5);"><img src="https://cdn.simpleicons.org/amazonaws/white" alt="AWS" /></div><span class="hex-label">AWS</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #0078D4; --brand-glow: rgba(0, 120, 212, 0.5);"><img src="https://cdn.simpleicons.org/microsoftazure/white" alt="Azure" /></div><span class="hex-label">Azure</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #4285F4; --brand-glow: rgba(66, 133, 244, 0.5);"><img src="https://cdn.simpleicons.org/googlecloud/white" alt="Google Cloud" /></div><span class="hex-label">Google Cloud</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #2496ed; --brand-glow: rgba(36, 150, 237, 0.5);"><img src="https://cdn.simpleicons.org/docker/white" alt="Docker" /></div><span class="hex-label">Docker</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #326ce5; --brand-glow: rgba(50, 108, 229, 0.5);"><img src="https://cdn.simpleicons.org/kubernetes/white" alt="Kubernetes" /></div><span class="hex-label">Kubernetes</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #f05032; --brand-glow: rgba(240, 80, 50, 0.5);"><img src="https://cdn.simpleicons.org/git/white" alt="Git" /></div><span class="hex-label">Git</span></div>
+            </div>
+
+            <div id="tech-mobile" class="logo-grid">
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #61dafb; --brand-glow: rgba(97, 218, 251, 0.5);"><img src="https://cdn.simpleicons.org/react/white" alt="React Native" /></div><span class="hex-label">React Native</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #02569B; --brand-glow: rgba(2, 86, 155, 0.5);"><img src="https://cdn.simpleicons.org/flutter/white" alt="Flutter" /></div><span class="hex-label">Flutter</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #F05138; --brand-glow: rgba(240, 81, 56, 0.5);"><img src="https://cdn.simpleicons.org/swift/white" alt="Swift" /></div><span class="hex-label">Swift</span></div>
+            </div>
+
+            <div id="tech-backend" class="logo-grid">
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #339933; --brand-glow: rgba(51, 153, 51, 0.5);"><img src="https://cdn.simpleicons.org/nodedotjs/white" alt="Node.js" /></div><span class="hex-label">Node.js</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #3776AB; --brand-glow: rgba(55, 118, 171, 0.5);"><img src="https://cdn.simpleicons.org/python/white" alt="Python" /></div><span class="hex-label">Python</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #DEA584; --brand-glow: rgba(222, 165, 132, 0.5);"><img src="https://cdn.simpleicons.org/rust/white" alt="Rust" /></div><span class="hex-label">Rust</span></div>
+                <div class="hex-item"><div class="hex-shape" style="--brand-color: #5382A1; --brand-glow: rgba(83, 130, 161, 0.5);"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java" style="filter: brightness(0) invert(1);" /></div><span class="hex-label">Java</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="interactive" class="py-24 bg-[#050505] flex flex-col items-center justify-center relative overflow-hidden">
+        <div class="container mx-auto px-6 text-center z-10">
+            <h2 class="font-header text-3xl md:text-5xl mb-2 text-white">Interactive Configurator</h2>
+            <p class="text-gray-500 mb-12">Drag to rotate. Click to paint. Hit Launch to drive.</p>
+            <div id="f1-canvas-container">
+                <div class="instruction-badge">3D Mode Active</div>
+                <div class="canvas-overlay">
+                    <button onclick="launchCar()" class="btn-pill bg-[--volt] text-black px-10 py-4 rounded-full font-bold text-lg tracking-wide hover:bg-white transition-colors shadow-[0_0_20px_rgba(204,255,0,0.4)]">
+                        LAUNCH SEQUENCE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+     <section id="estimator" class="py-24 bg-[#0a0a0a] border-t border-gray-900">
+        <div class="container mx-auto px-6 max-w-4xl">
+             <h2 class="font-header text-4xl text-white mb-8 text-center">Project <span class="text-[--volt]">Estimator</span></h2>
+             
+             <div class="bg-[#111] border border-[#333] rounded-2xl p-8">
+                 <div class="mb-8">
+                     <h3 class="text-white text-lg font-bold mb-4">Platform</h3>
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                         <div class="est-option" onclick="toggleEst(this, 1)">
+                             <span class="text-gray-300">Web App</span>
+                             <div class="checkmark"></div>
+                         </div>
+                         <div class="est-option" onclick="toggleEst(this, 1.5)">
+                             <span class="text-gray-300">Mobile App (iOS/Android)</span>
+                             <div class="checkmark"></div>
+                         </div>
+                     </div>
+                 </div>
+
+                 <div class="mb-8">
+                    <h3 class="text-white text-lg font-bold mb-4">Key Features</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="est-option" onclick="toggleEst(this, 1)">
+                            <span class="text-gray-300">User Authentication</span>
+                            <div class="checkmark"></div>
+                        </div>
+                        <div class="est-option" onclick="toggleEst(this, 1)">
+                            <span class="text-gray-300">Payments Integration</span>
+                            <div class="checkmark"></div>
+                        </div>
+                        <div class="est-option" onclick="toggleEst(this, 2)">
+                            <span class="text-gray-300">Admin Dashboard</span>
+                            <div class="checkmark"></div>
+                        </div>
+                         <div class="est-option" onclick="toggleEst(this, 3)">
+                            <span class="text-gray-300">AI / Machine Learning</span>
+                            <div class="checkmark"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-[#333] pt-6 flex justify-between items-center">
+                    <span class="text-gray-500">Estimated Complexity:</span>
+                    <span id="est-result" class="text-2xl font-bold text-white">Select options...</span>
+                </div>
+             </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-32 bg-black border-t border-gray-900 relative">
+        <div class="container mx-auto px-6 max-w-6xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="font-header text-5xl md:text-7xl text-white mb-6">Ready to <span class="text-[--volt]">Sync?</span></h2>
+                    <p class="text-gray-400 text-lg mb-8 leading-relaxed">
+                        Whether you have a game-changing idea or need to scale your existing platform, our team is ready to deploy.
+                    </p>
+                    <div class="flex flex-col gap-4 text-gray-400">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-[#111] flex items-center justify-center text-[--volt]">@</span>
+                            hello@syncprojects.com
+                        </div>
+                         <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-[#111] flex items-center justify-center text-[--volt]">&#9742;</span>
+                            +27 (0) 12 345 6789
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#111] p-8 rounded-2xl border border-[#333] shadow-2xl">
+                    <form>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div class="input-group">
+                                <label class="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Name</label>
+                                <input type="text" class="form-input" placeholder="John Doe">
+                            </div>
+                            <div class="input-group">
+                                <label class="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Email</label>
+                                <input type="email" class="form-input" placeholder="john@example.com">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Project Type</label>
+                            <select class="form-input">
+                                <option>Web Application</option>
+                                <option>Mobile App</option>
+                                <option>DevOps / Cloud</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Message</label>
+                            <textarea class="form-input h-32" placeholder="Tell us about your project..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full btn-pill bg-[--volt] text-black font-bold py-4 rounded-lg hover:bg-white transition-colors">
+                            SEND MESSAGE
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-black py-12 border-t border-gray-900 text-center text-gray-600 text-sm">
+        <p>&copy; 2025 Sync Projects. Building the future.</p>
+    </footer>
+
+    <script>
+        function setLanguage(lang, btnElement) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+
+        function switchTechTab(tab, btn) {
+            document.querySelectorAll('.tech-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.logo-grid').forEach(g => {
+                g.classList.remove('active');
+                g.style.display = 'none';
+            });
+            const target = document.getElementById(`tech-${tab}`);
+            target.style.display = 'grid';
+            setTimeout(() => target.classList.add('active'), 50);
+        }
+
+        function toggleEst(el, val) {
+            el.classList.toggle('selected');
+            calculateEstimate();
+        }
+
+        function calculateEstimate() {
+            let total = 0;
+            const selected = document.querySelectorAll('.est-option.selected');
+            if(selected.length === 0) {
+                document.getElementById('est-result').innerText = "Select options...";
+                document.getElementById('est-result').style.color = "white";
+                return;
+            }
+            
+            selected.forEach(el => {
+               total += 2; 
+            });
+
+            let time = total + " - " + (total + 4) + " Weeks";
+            document.getElementById('est-result').innerText = time;
+            document.getElementById('est-result').style.color = "#ccff00";
+        }
+
+        let scene, camera, renderer, carGroup;
+        let isLaunched = false;
+        let launchSpeed = 0;
+
+        function init3D() {
+            const container = document.getElementById('f1-canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x111111);
+            scene.fog = new THREE.Fog(0x111111, 10, 50);
+
+            camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.set(7, 3, 7);
+            camera.lookAt(0, 0.5, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambient);
+            const spot = new THREE.SpotLight(0xffffff, 1);
+            spot.position.set(5, 10, 5);
+            spot.castShadow = true;
+            scene.add(spot);
+            const blueLight = new THREE.PointLight(0x0088ff, 1, 10);
+            blueLight.position.set(-2, 2, -2);
+            scene.add(blueLight);
+
+            const matCarbon = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.5, metalness: 0.5 });
+            const matVolt = new THREE.MeshPhysicalMaterial({ color: 0xccff00, roughness: 0.2, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.1 });
+            const matRubber = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+            const matRim = new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.8 });
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#000000'; 
+            ctx.fillRect(0,0,256,64);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Arial'; 
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('TAG PROJECTS', 128, 32);
+            const texSticker = new THREE.CanvasTexture(canvas);
+            const matSticker = new THREE.MeshBasicMaterial({ map: texSticker });
+
+            carGroup = new THREE.Group();
+
+            const points = [];
+            for ( let i = 0; i < 15; i ++ ) {
+                const x = (i / 14) * 4.5;
+                const y = Math.sin(i * 0.3) * 0.25 + 0.25; 
+                points.push( new THREE.Vector2( y, x - 2.0 ) ); 
+            }
+            const bodyGeo = new THREE.LatheGeometry(points, 32);
+            bodyGeo.rotateZ(Math.PI / 2);
+            const body = new THREE.Mesh(bodyGeo, matCarbon);
+            body.position.set(0, 0.4, 0);
+            body.name = "paintable";
+            carGroup.add(body);
+
+            const shape = new THREE.Shape();
+            shape.moveTo(0,0);
+            shape.lineTo(1.5, 0);
+            shape.bezierCurveTo(1.5, 0.5, 0.5, 0.5, 0, 0.4);
+            const extrudeSettings = { steps: 2, depth: 0.6, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2 };
+            const podGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+            
+            const podL = new THREE.Mesh(podGeo, matCarbon);
+            podL.rotation.y = Math.PI;
+            podL.position.set(0.5, 0.2, 0.4);
+            podL.name = "paintable";
+            carGroup.add(podL);
+
+            const podR = new THREE.Mesh(podGeo, matCarbon);
+            podR.rotation.y = Math.PI;
+            podR.position.set(0.5, 0.2, -1.0); 
+            podR.name = "paintable";
+            carGroup.add(podR);
+
+            const stickerGeo = new THREE.PlaneGeometry(1.2, 0.3);
+            const stickL = new THREE.Mesh(stickerGeo, matSticker);
+            stickL.position.set(-0.2, 0.45, 1.01);
+            stickL.rotation.y = Math.PI; stickL.rotation.z = Math.PI; stickL.rotation.x = Math.PI; 
+            const stickR = new THREE.Mesh(stickerGeo, matSticker);
+            stickR.position.set(-0.2, 0.45, -1.01);
+            carGroup.add(stickL);
+            carGroup.add(stickR);
+
+            const fWingGeo = new THREE.BoxGeometry(0.5, 0.05, 2.2);
+            const fWing = new THREE.Mesh(fWingGeo, matCarbon);
+            fWing.position.set(2.4, 0.15, 0);
+            fWing.name = "paintable";
+            carGroup.add(fWing);
+            const endPlateGeo = new THREE.BoxGeometry(0.4, 0.2, 0.05);
+            const endL = new THREE.Mesh(endPlateGeo, matCarbon); endL.position.set(2.4, 0.2, 1.1); carGroup.add(endL);
+            const endR = new THREE.Mesh(endPlateGeo, matCarbon); endR.position.set(2.4, 0.2, -1.1); carGroup.add(endR);
+
+            const rWing = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.02, 1.6), matCarbon);
+            rWing.position.set(-2.2, 1.0, 0);
+            rWing.name = "paintable";
+            carGroup.add(rWing);
+            const rSup = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.6, 0.1), matCarbon);
+            rSup.position.set(-2.2, 0.7, 0);
+            carGroup.add(rSup);
+
+            function makeWheel(x, z) {
+                const grp = new THREE.Group();
+                const tire = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.14, 16, 40), matRubber);
+                const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.15, 24), matRim);
+                rim.rotation.x = Math.PI/2;
+                const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 6), matVolt);
+                nut.rotation.x = Math.PI/2;
+                grp.add(tire, rim, nut);
+                grp.position.set(x, 0.35, z);
+                return grp;
+            }
+            carGroup.add(makeWheel(1.6, 0.9));
+            carGroup.add(makeWheel(1.6, -0.9));
+            carGroup.add(makeWheel(-1.6, 0.9));
+            carGroup.add(makeWheel(-1.6, -0.9));
+
+            const haloCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-0.2, 0.7, 0),
+                new THREE.Vector3(0.3, 0.9, 0.3),
+                new THREE.Vector3(0.5, 0.7, 0)
+            ]);
+            const haloGeo = new THREE.TubeGeometry(haloCurve, 20, 0.03, 8, false);
+            const halo = new THREE.Mesh(haloGeo, new THREE.MeshStandardMaterial({color:0x333333}));
+
+            scene.add(carGroup);
+
+            const gridHelper = new THREE.GridHelper(50, 50, 0x333333, 0x111111);
+            scene.add(gridHelper);
+
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+
+            container.addEventListener('pointerdown', (e) => {
+                if(isLaunched) return;
+                const rect = renderer.domElement.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(carGroup.children);
+                
+                if(intersects.length > 0) {
+                    const obj = intersects[0].object;
+                    if(obj.name === 'paintable') {
+                        obj.material = (obj.material === matCarbon) ? matVolt : matCarbon;
+                    }
+                }
+            });
+
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            container.addEventListener('mousedown', () => isDragging = true);
+            container.addEventListener('mouseup', () => isDragging = false);
+            container.addEventListener('mousemove', (e) => {
+                if(isDragging && !isLaunched) {
+                    const deltaMove = { x: e.offsetX - previousMousePosition.x };
+                    carGroup.rotation.y += deltaMove.x * 0.01;
+                }
+                previousMousePosition = { x: e.offsetX, y: e.offsetY };
+            });
+
+            function tick() {
+                if(!isLaunched) {
+                    carGroup.rotation.y += 0.002;
+                } else {
+                    launchSpeed += 0.015;
+                    carGroup.position.x += launchSpeed;
+                    carGroup.position.y = (Math.random() * 0.02);
+                }
+                renderer.render(scene, camera);
+                requestAnimationFrame(tick);
+            }
+            tick();
+        }
+
+        function launchCar() { isLaunched = true; }
+        
+        window.addEventListener('load', init3D);
+    </script>
+</body>
 </html>
